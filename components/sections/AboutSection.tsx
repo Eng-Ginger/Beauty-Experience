@@ -5,7 +5,7 @@ import { MapPin } from 'lucide-react'
 
 const STATS = [
   { value: 1000, suffix: '+', label: 'Clients' },
-  { value: 4, suffix: '', label: 'Expert Specialists' },
+  { value: 5, suffix: '', label: 'Expert Specialists' },
   { value: 1, suffix: '', label: 'Industry Award' },
 ]
 

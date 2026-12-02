@@ -84,7 +84,7 @@ export default function Footer() {
               <MessageCircle size={18} />
             </a>
           </div>
-          <p className="text-white/50 text-sm mt-4">hello@beautyels.com</p>
+          <p className="text-white/50 text-sm mt-4">Beautyels22@gmail.com</p>
         </div>
       </div>
 

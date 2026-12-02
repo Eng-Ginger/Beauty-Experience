@@ -9,27 +9,8 @@ import { useCustomer } from '@/lib/useCustomer'
 import { useScrollLock } from '@/lib/useScrollLock'
 import { Calendar } from '@/components/ui/Calendar'
 import { cn } from '@/lib/utils'
-
-const SPECIALISTS = [
-  {
-    name: 'Muna Sherpa',
-    title: 'Senior All-Round Beautician',
-    rating: 5.0,
-    photo: '/specialists/muna.jpg',
-  },
-  {
-    name: 'Sadaf Shaazadi',
-    title: 'Hair Expert & Beauty Specialist',
-    rating: 5.0,
-    photo: '/specialists/sadaf.jpg',
-  },
-  {
-    name: 'Devi Gajnayake',
-    title: 'Nail Artist & Nail Care Specialist',
-    rating: 5.0,
-    photo: '/specialists/devi.jpg',
-  },
-]
+import { SPECIALISTS } from '@/lib/specialists'
+import { getSlotsForDate } from '@/lib/hours'
 
 const STARTING_FROM_CATEGORIES = [
   'henna',
@@ -131,6 +112,15 @@ export default function BookingModal() {
     }
   }, [bookingOpen, preSelectedService])
 
+  useEffect(() => {
+    if (!date) {
+      setTime(null)
+      return
+    }
+    const slots = getSlotsForDate(date)
+    setTime((t) => (t && !slots.includes(t) ? null : t))
+  }, [date])
+
   const close = () => {
     closeBooking()
     setTimeout(() => {
@@ -149,11 +139,7 @@ export default function BookingModal() {
 
   const service = SERVICES.find((s) => s.key === serviceKey)
 
-  const ALL_TIME_SLOTS = [
-    '10:00', '10:30', '11:00', '11:30', '12:00', '12:30',
-    '13:00', '13:30', '14:00', '14:30', '15:00', '15:30', '16:00', '16:30',
-    '17:00', '17:30', '18:00', '18:30', '19:00', '19:30', '20:00', '20:30', '21:00',
-  ]
+  const timeSlots = date ? getSlotsForDate(date) : []
 
   const confirm = async () => {
     if (!service || !date || !time || !specialist) return
@@ -395,8 +381,7 @@ export default function BookingModal() {
                               onSelect={setDate}
                               defaultMonth={date ?? new Date()}
                               disabled={(d) =>
-                                (isBefore(d, startOfDay(new Date())) && !isToday(d)) ||
-                                d.getDay() === 1
+                                isBefore(d, startOfDay(new Date())) && !isToday(d)
                               }
                             />
                           </div>
@@ -406,27 +391,33 @@ export default function BookingModal() {
                             style={{ maxHeight: 260 }}
                             data-lenis-prevent
                           >
-                            {ALL_TIME_SLOTS.map((t) => {
-                              const isBooked = bookedTimes.includes(t)
-                              return (
-                                <button
-                                  key={t}
-                                  disabled={isBooked}
-                                  onClick={() => setTime(t)}
-                                  title={isBooked ? 'Already booked' : undefined}
-                                  className={cn(
-                                    'w-full rounded-lg py-2.5 text-xs font-semibold transition-all',
-                                    time === t
-                                      ? 'bg-rose text-white shadow-sm'
-                                      : isBooked
-                                      ? 'bg-gray-50 text-gray-300 border border-gray-100 cursor-not-allowed line-through'
-                                      : 'bg-white text-charcoal border border-gray-100 hover:border-blush/50'
-                                  )}
-                                >
-                                  {t}
-                                </button>
-                              )
-                            })}
+                            {!date ? (
+                              <p className="text-xs text-gray-400 text-center mt-4">
+                                Pick a date to see available times.
+                              </p>
+                            ) : (
+                              timeSlots.map((t) => {
+                                const isBooked = bookedTimes.includes(t)
+                                return (
+                                  <button
+                                    key={t}
+                                    disabled={isBooked}
+                                    onClick={() => setTime(t)}
+                                    title={isBooked ? 'Already booked' : undefined}
+                                    className={cn(
+                                      'w-full rounded-lg py-2.5 text-xs font-semibold transition-all',
+                                      time === t
+                                        ? 'bg-rose text-white shadow-sm'
+                                        : isBooked
+                                        ? 'bg-gray-50 text-gray-300 border border-gray-100 cursor-not-allowed line-through'
+                                        : 'bg-white text-charcoal border border-gray-100 hover:border-blush/50'
+                                    )}
+                                  >
+                                    {t}
+                                  </button>
+                                )
+                              })
+                            )}
                           </div>
                         </div>
 

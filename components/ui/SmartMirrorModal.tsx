@@ -8,12 +8,7 @@ import { useCustomer } from '@/lib/useCustomer'
 import { useScrollLock } from '@/lib/useScrollLock'
 import { Calendar } from '@/components/ui/Calendar'
 import { cn } from '@/lib/utils'
-
-const TIME_SLOTS = [
-  '10:00', '10:30', '11:00', '11:30', '12:00', '12:30',
-  '13:00', '13:30', '14:00', '14:30', '15:00', '15:30', '16:00', '16:30',
-  '17:00', '17:30', '18:00', '18:30', '19:00', '19:30', '20:00', '20:30', '21:00',
-]
+import { getSlotsForDate } from '@/lib/hours'
 
 const CONCERNS = [
   'Dryness',
@@ -79,6 +74,17 @@ export default function SmartMirrorModal() {
       }))
     }
   }, [customer, mirrorOpen])
+
+  useEffect(() => {
+    if (!selectedDate) {
+      setSelectedTime(null)
+      return
+    }
+    const slots = getSlotsForDate(selectedDate)
+    setSelectedTime((t) => (t && !slots.includes(t) ? null : t))
+  }, [selectedDate])
+
+  const timeSlots = selectedDate ? getSlotsForDate(selectedDate) : []
 
   const close = () => {
     closeMirror()
@@ -210,7 +216,7 @@ export default function SmartMirrorModal() {
                           selected={selectedDate}
                           onSelect={setSelectedDate}
                           defaultMonth={selectedDate ?? new Date()}
-                          disabled={(d) => isBefore(d, startOfDay(new Date())) || d.getDay() === 1}
+                          disabled={(d) => isBefore(d, startOfDay(new Date()))}
                         />
                       </div>
                       <div
@@ -218,28 +224,34 @@ export default function SmartMirrorModal() {
                         style={{ maxHeight: 260 }}
                         data-lenis-prevent
                       >
-                        {TIME_SLOTS.map((t) => {
-                          const isBooked = bookedTimes.includes(t)
-                          return (
-                            <button
-                              type="button"
-                              key={t}
-                              disabled={isBooked}
-                              onClick={() => setSelectedTime(t)}
-                              title={isBooked ? 'Already booked' : undefined}
-                              className={cn(
-                                'w-full rounded-lg py-2.5 text-xs font-semibold transition-all',
-                                selectedTime === t
-                                  ? 'bg-rose text-white shadow-sm'
-                                  : isBooked
-                                  ? 'bg-gray-50 text-gray-300 border border-gray-100 cursor-not-allowed line-through'
-                                  : 'bg-white text-charcoal border border-gray-100 hover:border-blush/50'
-                              )}
-                            >
-                              {t}
-                            </button>
-                          )
-                        })}
+                        {!selectedDate ? (
+                          <p className="text-xs text-gray-400 text-center mt-4">
+                            Pick a date to see available times.
+                          </p>
+                        ) : (
+                          timeSlots.map((t) => {
+                            const isBooked = bookedTimes.includes(t)
+                            return (
+                              <button
+                                type="button"
+                                key={t}
+                                disabled={isBooked}
+                                onClick={() => setSelectedTime(t)}
+                                title={isBooked ? 'Already booked' : undefined}
+                                className={cn(
+                                  'w-full rounded-lg py-2.5 text-xs font-semibold transition-all',
+                                  selectedTime === t
+                                    ? 'bg-rose text-white shadow-sm'
+                                    : isBooked
+                                    ? 'bg-gray-50 text-gray-300 border border-gray-100 cursor-not-allowed line-through'
+                                    : 'bg-white text-charcoal border border-gray-100 hover:border-blush/50'
+                                )}
+                              >
+                                {t}
+                              </button>
+                            )
+                          })
+                        )}
                       </div>
                     </div>
                     <div className="border-t border-blush/20 px-5 py-4 bg-white">

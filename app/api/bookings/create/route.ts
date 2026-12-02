@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { getSessionFromCookies } from '@/lib/auth'
 import { supabaseAdmin } from '@/lib/supabase'
+import { getSlotsForDateString } from '@/lib/hours'
+import { SPECIALIST_NAMES } from '@/lib/specialists'
 
 const schema = z.object({
   service: z.string().min(1),
@@ -30,6 +32,22 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Invalid input' }, { status: 400 })
     }
     const { service, date, time, specialist, addOns, notes, price } = parsed.data
+
+    const validSlots = getSlotsForDateString(date)
+    if (!validSlots.includes(time)) {
+      return NextResponse.json(
+        { error: 'That time is outside our opening hours for this day. Please pick another time.' },
+        { status: 400 }
+      )
+    }
+
+    if (!SPECIALIST_NAMES.includes(specialist)) {
+      return NextResponse.json(
+        { error: 'Unknown specialist. Please pick one from the list.' },
+        { status: 400 }
+      )
+    }
+
     const bookingId = `BE-B-${randomSix()}`
 
     const { data: specialistConflict } = await supabaseAdmin

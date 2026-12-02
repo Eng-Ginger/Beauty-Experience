@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { DayPicker } from 'react-day-picker'
 import 'react-day-picker/dist/style.css'
 import { format } from 'date-fns'
+import { SPECIALIST_NAMES } from '@/lib/specialists'
 
 type TabKey = 'bookings' | 'calendar' | 'mirror_bookings'
 
@@ -776,7 +777,7 @@ function CalendarView({ bookings }: { bookings: any[] }) {
   const [currentDate, setCurrentDate] = useState(new Date())
   const [viewMode, setViewMode] = useState<'week' | 'day'>('week')
 
-  const specialists = ['Muna Sherpa', 'Sadaf Shaazadi', 'Devi Gajnayake']
+  const specialists = SPECIALIST_NAMES
 
   const getWeekDays = (date: Date) => {
     const start = new Date(date)
@@ -812,14 +813,14 @@ function CalendarView({ bookings }: { bookings: any[] }) {
   }
 
   const specialistColors: Record<string, { bg: string; text: string; border: string }> = {
-    'Muna Sherpa':    { bg: '#FDF0F3', text: '#A85070', border: '#F2C4D0' },
-    'Sadaf Shaazadi': { bg: '#F0F4FF', text: '#4060C4', border: '#C4D0F2' },
+    'Samar Teiba':   { bg: '#FFF8EB', text: '#A8742A', border: '#F0D9A8' },
+    'Muna Sherpa':   { bg: '#FDF0F3', text: '#A85070', border: '#F2C4D0' },
     'Devi Gajnayake': { bg: '#F0FDF4', text: '#2D7A4F', border: '#C4E8D0' },
+    'Sadaf Shazadi': { bg: '#F0F4FF', text: '#4060C4', border: '#C4D0F2' },
   }
 
   const isToday = (d: Date) =>
     format(d, 'yyyy-MM-dd') === format(new Date(), 'yyyy-MM-dd')
-  const isMonday = (d: Date) => d.getDay() === 1
 
   return (
     <div>
@@ -914,11 +915,7 @@ function CalendarView({ bookings }: { bookings: any[] }) {
               className="p-3 text-center border-r last:border-r-0"
               style={{
                 borderColor: '#E5E7EB',
-                backgroundColor: isToday(day)
-                  ? '#FDF0F3'
-                  : isMonday(day)
-                  ? '#F9FAFB'
-                  : '#FFFFFF',
+                backgroundColor: isToday(day) ? '#FDF0F3' : '#FFFFFF',
               }}
             >
               <p
@@ -929,21 +926,10 @@ function CalendarView({ bookings }: { bookings: any[] }) {
               </p>
               <p
                 className="text-lg font-black mt-0.5"
-                style={{
-                  color: isToday(day)
-                    ? '#A85070'
-                    : isMonday(day)
-                    ? '#D1D5DB'
-                    : '#1A1A1A',
-                }}
+                style={{ color: isToday(day) ? '#A85070' : '#1A1A1A' }}
               >
                 {format(day, 'd')}
               </p>
-              {isMonday(day) && (
-                <p className="text-xs" style={{ color: '#D1D5DB' }}>
-                  Closed
-                </p>
-              )}
             </div>
           ))}
         </div>
@@ -993,18 +979,11 @@ function CalendarView({ bookings }: { bookings: any[] }) {
                   className="p-2 border-r last:border-r-0"
                   style={{
                     borderColor: '#E5E7EB',
-                    backgroundColor: isMonday(day) ? '#F9FAFB' : '#FFFFFF',
+                    backgroundColor: '#FFFFFF',
                     minHeight: '100px',
                   }}
                 >
-                  {isMonday(day) ? (
-                    <p
-                      className="text-xs text-center mt-4"
-                      style={{ color: '#D1D5DB' }}
-                    >
-                      —
-                    </p>
-                  ) : dayBookings.length === 0 ? null : (
+                  {dayBookings.length === 0 ? null : (
                     <div className="space-y-1">
                       {dayBookings.map((b) => (
                         <div

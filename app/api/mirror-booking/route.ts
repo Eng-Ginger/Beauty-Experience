@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { supabaseAdmin } from '@/lib/supabase'
+import { getSlotsForDateString } from '@/lib/hours'
 
 const schema = z.object({
   name: z.string().min(2),
@@ -24,6 +25,15 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Invalid input' }, { status: 400 })
     }
     const data = parsed.data
+
+    const validSlots = getSlotsForDateString(data.date)
+    if (!validSlots.includes(data.time)) {
+      return NextResponse.json(
+        { error: 'That time is outside our opening hours for this day. Please pick another time.' },
+        { status: 400 }
+      )
+    }
+
     const bookingId = `BE-M-${randomSix()}`
 
     const [{ data: conflictBooking }, { data: conflictMirror }] = await Promise.all([
